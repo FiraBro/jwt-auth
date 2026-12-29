@@ -10,3 +10,12 @@ export async function getCurrentUser(req, res, next) {
     next(error);
   }
 }
+
+export async function listUsers(_req, res, next) {
+  try {
+    const users = await userRepository.listPublic();
+    res.json({ data: { users } });
+  } catch (error) {
+    next(error);
+  }
+}

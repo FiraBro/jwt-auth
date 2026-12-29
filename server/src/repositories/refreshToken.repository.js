@@ -2,6 +2,14 @@ import { RefreshToken } from '../models/refreshToken.model.js';
 
 export const refreshTokenRepository = {
   create: (data) => RefreshToken.create(data),
-  findActiveByHash: (tokenHash) => RefreshToken.findOne({ tokenHash, revokedAt: null, expiresAt: { $gt: new Date() } }),
-  revoke: (id) => RefreshToken.findByIdAndUpdate(id, { revokedAt: new Date() }),
+  findByHash: (tokenHash) => RefreshToken.findOne({ tokenHash }),
+  consume: (id) => RefreshToken.findOneAndUpdate(
+    { _id: id, usedAt: null, revokedAt: null, expiresAt: { $gt: new Date() } },
+    { $set: { usedAt: new Date() } },
+    { returnDocument: 'after' },
+  ),
+  revokeFamily: (familyId) => RefreshToken.updateMany(
+    { familyId, revokedAt: null },
+    { $set: { revokedAt: new Date() } },
+  ),
 };
